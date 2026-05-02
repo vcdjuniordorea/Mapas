@@ -1,0 +1,750 @@
+Aqui está o sistema com o painel superior reduzido e apenas a tabela rolando, mantendo o cabeçalho fixo:
+
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle de Mapas - Sistema Completo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f2f5;
+    padding: 10px;
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    max-width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Painel superior fixo e compacto */
+.header-fixed {
+    flex-shrink: 0;
+    background: #f0f2f5;
+    z-index: 20;
+}
+
+h2 {
+    text-align: center;
+    color: #1a1a2e;
+    margin: 0 0 5px 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    font-size: 11px;
+    margin-bottom: 8px;
+    font-style: italic;
+}
+
+.topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    align-items: center;
+}
+
+.topo:first-of-type {
+    background: #fff;
+    padding: 8px 12px;
+}
+
+.busca-container {
+    flex: 1;
+    min-width: 180px;
+}
+
+.busca-container input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+input, select, button {
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0,123,255,0.1);
+}
+
+button {
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    border: none;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+button:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+.btn-limpar-filtros {
+    background: #dc3545;
+    font-size: 11px;
+    padding: 6px 10px;
+}
+
+.btn-limpar-filtros:hover {
+    background: #c82333;
+}
+
+.counters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.counter-card {
+    background: white;
+    padding: 5px 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.counter-card span:first-child {
+    color: #666;
+}
+
+.counter-card span:last-child {
+    color: #007bff;
+    font-size: 16px;
+    margin-left: 6px;
+    font-weight: bold;
+}
+
+/* Área rolável apenas para a tabela */
+.scrollable-content {
+    flex: 1;
+    overflow: auto;
+    margin-top: 5px;
+    border-radius: 10px;
+}
+
+/* Container da tabela com scroll */
+.table-wrapper {
+    height: 100%;
+    overflow: auto;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.08);
+}
+
+th, td {
+    border: 1px solid #e0e0e0;
+    padding: 8px 6px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+/* Cabeçalho da tabela fixo durante scroll */
+th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    font-size: 11px;
+    padding: 8px 4px;
+}
+
+th input {
+    width: 100%;
+    padding: 4px;
+    margin-top: 5px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.95);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: normal;
+}
+
+th input:focus {
+    outline: none;
+    background: white;
+    border-color: #fff;
+}
+
+td[contenteditable="true"] {
+    background: #fffef7;
+    cursor: text;
+    transition: background 0.2s;
+}
+
+td[contenteditable="true"]:hover {
+    background: #fff8e7;
+}
+
+td[contenteditable="true"]:focus {
+    background: #fff3cd;
+    outline: none;
+    box-shadow: inset 0 0 0 2px #ffc107;
+}
+
+.pendente {
+    background: #dc3545;
+    color: white;
+    font-weight: bold;
+    border-radius: 20px;
+    padding: 3px 10px;
+    display: inline-block;
+    font-size: 11px;
+}
+
+.aprovado {
+    background: #28a745;
+    color: white;
+    font-weight: bold;
+    border-radius: 20px;
+    padding: 3px 10px;
+    display: inline-block;
+    font-size: 11px;
+}
+
+.status-cell {
+    text-align: center;
+}
+
+.acao-cell {
+    text-align: center;
+}
+
+.btn-editar-status {
+    background: #ffc107;
+    color: #000;
+    border: none;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.btn-editar-status:hover {
+    background: #e0a800;
+}
+
+.btn-remover {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.btn-remover:hover {
+    background: #c82333;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 8px;
+    padding: 6px;
+    color: #666;
+    font-size: 10px;
+    border-top: 1px solid #ddd;
+    background: white;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+/* Personalizar scrollbar */
+.scrollable-content::-webkit-scrollbar,
+.table-wrapper::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.scrollable-content::-webkit-scrollbar-track,
+.table-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb,
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb:hover,
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 5px;
+    }
+    
+    th, td {
+        padding: 5px 3px;
+        font-size: 10px;
+    }
+    
+    .topo {
+        padding: 6px 8px;
+        gap: 4px;
+    }
+    
+    input, select, button {
+        font-size: 10px;
+        padding: 4px 6px;
+    }
+    
+    th input {
+        font-size: 8px;
+        padding: 2px;
+    }
+    
+    .counter-card {
+        font-size: 10px;
+        padding: 3px 8px;
+    }
+    
+    .counter-card span:last-child {
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header-fixed">
+    <h2>🗺️ Controle de Mapas</h2>
+    <div class="subtitle">Criado por VALDEMIR DOREA</div>
+
+    <div class="counters">
+        <div class="counter-card">📊 Total: <span id="totalCount">0</span></div>
+        <div class="counter-card">⏳ Pendentes: <span id="pendenteCount">0</span></div>
+        <div class="counter-card">✅ Aprovados: <span id="aprovadoCount">0</span></div>
+    </div>
+
+    <div class="topo">
+        <div class="busca-container">
+            🔍 <input type="text" id="buscaGlobal" placeholder="Busca global...">
+        </div>
+        <button onclick="limparTodosFiltros()" class="btn-limpar-filtros">🗑️ Limpar Filtros</button>
+    </div>
+
+    <div class="topo">
+        <input id="mapa" placeholder="Nº Mapa *" style="width: 100px;">
+        <input id="ami" placeholder="AMI" style="width: 90px;">
+        <input id="site" placeholder="SITE" style="width: 80px;">
+        <select id="fatura" style="width: 70px;">
+            <option value="">Fatura</option>
+            <option>A</option>
+            <option>B</option>
+        </select>
+        <input type="date" id="inicio" placeholder="Início" style="width: 110px;">
+        <input type="date" id="aprovacao" placeholder="Aprovação" style="width: 110px;">
+        <input type="date" id="recebimento" placeholder="Receb." style="width: 100px;">
+        <input type="date" id="retirada" placeholder="Retirada" style="width: 100px;">
+        <input id="tecnico" placeholder="Técnico" style="width: 100px;">
+        <input id="obs" placeholder="Obs" style="width: 100px;">
+        <button onclick="adicionar()">➕ Adicionar</button>
+    </div>
+</div>
+
+<div class="scrollable-content">
+    <div class="table-wrapper">
+        <table id="tabela">
+            <thead>
+                <tr>
+                    <th style="min-width: 80px;">MAPA<br><input type="text" id="filtroMapa" placeholder="Filtrar..."></th>
+                    <th style="min-width: 80px;">AMI<br><input type="text" id="filtroAmi" placeholder="Filtrar..."></th>
+                    <th style="min-width: 70px;">SITE<br><input type="text" id="filtroSite" placeholder="Filtrar..."></th>
+                    <th style="min-width: 60px;">FATURA<br><input type="text" id="filtroFatura" placeholder="Filtrar..."></th>
+                    <th style="min-width: 90px;">DATA INÍCIO<br><input type="text" id="filtroInicio" placeholder="Filtrar..."></th>
+                    <th style="min-width: 80px;">STATUS<br><input type="text" id="filtroStatus" placeholder="Filtrar..."></th>
+                    <th style="min-width: 90px;">DATA APROVAÇÃO<br><input type="text" id="filtroAprovacao" placeholder="Filtrar..."></th>
+                    <th style="min-width: 90px;">RECEBIMENTO<br><input type="text" id="filtroRecebimento" placeholder="Filtrar..."></th>
+                    <th style="min-width: 90px;">RETIRADA<br><input type="text" id="filtroRetirada" placeholder="Filtrar..."></th>
+                    <th style="min-width: 80px;">TÉCNICO<br><input type="text" id="filtroTecnico" placeholder="Filtrar..."></th>
+                    <th style="min-width: 100px;">OBSERVAÇÕES<br><input type="text" id="filtroObs" placeholder="Filtrar..."></th>
+                    <th style="min-width: 60px;">AÇÃO</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="footer">
+    💾 Dados salvos localmente | Desenvolvido por VALDEMIR DOREA
+</div>
+</div>
+
+<script>
+let dados = JSON.parse(localStorage.getItem("dados")) || [];
+let filtrosColuna = {
+    mapa: '', ami: '', site: '', fatura: '', inicio: '', status: '',
+    aprovacao: '', recebimento: '', retirada: '', tecnico: '', obs: ''
+};
+let buscaGlobal = '';
+
+function formatarDataParaExibir(data) {
+    if(!data) return "";
+    if(data.includes("/")) return data;
+    let partes = data.split("-");
+    if(partes.length === 3) {
+        return partes[2] + "/" + partes[1] + "/" + partes[0];
+    }
+    return data;
+}
+
+function formatarDataParaSalvar(dataStr) {
+    if(!dataStr) return "";
+    if(dataStr.includes("/")) {
+        let partes = dataStr.split("/");
+        if(partes.length === 3) {
+            return `${partes[2]}-${partes[1]}-${partes[0]}`;
+        }
+    }
+    return dataStr;
+}
+
+function salvar() {
+    localStorage.setItem("dados", JSON.stringify(dados));
+    atualizarContadores();
+}
+
+function atualizarContadores() {
+    const total = dados.length;
+    const pendentes = dados.filter(item => !item.aprovacao).length;
+    const aprovados = dados.filter(item => item.aprovacao).length;
+    document.getElementById("totalCount").innerText = total;
+    document.getElementById("pendenteCount").innerText = pendentes;
+    document.getElementById("aprovadoCount").innerText = aprovados;
+}
+
+function aplicarFiltros() {
+    filtrosColuna.mapa = document.getElementById("filtroMapa").value.toLowerCase();
+    filtrosColuna.ami = document.getElementById("filtroAmi").value.toLowerCase();
+    filtrosColuna.site = document.getElementById("filtroSite").value.toLowerCase();
+    filtrosColuna.fatura = document.getElementById("filtroFatura").value.toLowerCase();
+    filtrosColuna.inicio = document.getElementById("filtroInicio").value.toLowerCase();
+    filtrosColuna.status = document.getElementById("filtroStatus").value.toLowerCase();
+    filtrosColuna.aprovacao = document.getElementById("filtroAprovacao").value.toLowerCase();
+    filtrosColuna.recebimento = document.getElementById("filtroRecebimento").value.toLowerCase();
+    filtrosColuna.retirada = document.getElementById("filtroRetirada").value.toLowerCase();
+    filtrosColuna.tecnico = document.getElementById("filtroTecnico").value.toLowerCase();
+    filtrosColuna.obs = document.getElementById("filtroObs").value.toLowerCase();
+    buscaGlobal = document.getElementById("buscaGlobal").value.toLowerCase();
+    render();
+}
+
+function limparTodosFiltros() {
+    document.getElementById("filtroMapa").value = "";
+    document.getElementById("filtroAmi").value = "";
+    document.getElementById("filtroSite").value = "";
+    document.getElementById("filtroFatura").value = "";
+    document.getElementById("filtroInicio").value = "";
+    document.getElementById("filtroStatus").value = "";
+    document.getElementById("filtroAprovacao").value = "";
+    document.getElementById("filtroRecebimento").value = "";
+    document.getElementById("filtroRetirada").value = "";
+    document.getElementById("filtroTecnico").value = "";
+    document.getElementById("filtroObs").value = "";
+    document.getElementById("buscaGlobal").value = "";
+    for(let key in filtrosColuna) filtrosColuna[key] = '';
+    buscaGlobal = '';
+    render();
+}
+
+function editarCell(indice, campo, valor) {
+    if (campo === 'mapa' && !valor.trim()) {
+        alert("O campo Mapa não pode ficar vazio!");
+        render();
+        return;
+    }
+    let valorProcessado = valor;
+    if (campo === 'inicio' || campo === 'aprovacao' || campo === 'recebimento' || campo === 'retirada') {
+        valorProcessado = formatarDataParaSalvar(valor);
+    }
+    dados[indice][campo] = valorProcessado;
+    salvar();
+    render();
+}
+
+function alternarStatus(indice) {
+    if (dados[indice].aprovacao) {
+        if (confirm("Remover aprovação? Isso mudará o status para PENDENTE.")) {
+            dados[indice].aprovacao = "";
+            salvar();
+            render();
+        }
+    } else {
+        let dataAprov = prompt("Digite a data de aprovação (DD/MM/AAAA) ou deixe em branco para hoje:", "");
+        let dataFinal = "";
+        if (dataAprov && dataAprov.trim() !== "") {
+            let partes = dataAprov.split("/");
+            if (partes.length === 3) {
+                dataFinal = `${partes[2]}-${partes[1]}-${partes[0]}`;
+            } else {
+                alert("Formato inválido. Use DD/MM/AAAA");
+                return;
+            }
+        } else {
+            let hoje = new Date();
+            let ano = hoje.getFullYear();
+            let mes = String(hoje.getMonth() + 1).padStart(2, '0');
+            let dia = String(hoje.getDate()).padStart(2, '0');
+            dataFinal = `${ano}-${mes}-${dia}`;
+        }
+        dados[indice].aprovacao = dataFinal;
+        salvar();
+        render();
+    }
+}
+
+function removerItem(indice) {
+    if (confirm("Tem certeza que deseja excluir este mapa?")) {
+        dados.splice(indice, 1);
+        salvar();
+        render();
+    }
+}
+
+function aplicarFiltrosItem(item) {
+    const statusTexto = (item.aprovacao ? "APROVADO" : "PENDENTE").toLowerCase();
+    const dataInicioStr = formatarDataParaExibir(item.inicio).toLowerCase();
+    const dataAprovStr = formatarDataParaExibir(item.aprovacao).toLowerCase();
+    const dataRecebStr = formatarDataParaExibir(item.recebimento).toLowerCase();
+    const dataRetiradaStr = formatarDataParaExibir(item.retirada).toLowerCase();
+    
+    const passaFiltroMapa = !filtrosColuna.mapa || (item.mapa && item.mapa.toLowerCase().includes(filtrosColuna.mapa));
+    const passaFiltroAmi = !filtrosColuna.ami || (item.ami && item.ami.toLowerCase().includes(filtrosColuna.ami));
+    const passaFiltroSite = !filtrosColuna.site || (item.site && item.site.toLowerCase().includes(filtrosColuna.site));
+    const passaFiltroFatura = !filtrosColuna.fatura || (item.fatura && item.fatura.toLowerCase().includes(filtrosColuna.fatura));
+    const passaFiltroInicio = !filtrosColuna.inicio || dataInicioStr.includes(filtrosColuna.inicio);
+    const passaFiltroStatus = !filtrosColuna.status || statusTexto.includes(filtrosColuna.status);
+    const passaFiltroAprovacao = !filtrosColuna.aprovacao || dataAprovStr.includes(filtrosColuna.aprovacao);
+    const passaFiltroRecebimento = !filtrosColuna.recebimento || dataRecebStr.includes(filtrosColuna.recebimento);
+    const passaFiltroRetirada = !filtrosColuna.retirada || dataRetiradaStr.includes(filtrosColuna.retirada);
+    const passaFiltroTecnico = !filtrosColuna.tecnico || (item.tecnico && item.tecnico.toLowerCase().includes(filtrosColuna.tecnico));
+    const passaFiltroObs = !filtrosColuna.obs || (item.obs && item.obs.toLowerCase().includes(filtrosColuna.obs));
+    
+    const passaBuscaGlobal = !buscaGlobal || 
+        (item.mapa && item.mapa.toLowerCase().includes(buscaGlobal)) ||
+        (item.ami && item.ami.toLowerCase().includes(buscaGlobal)) ||
+        (item.site && item.site.toLowerCase().includes(buscaGlobal)) ||
+        (item.tecnico && item.tecnico.toLowerCase().includes(buscaGlobal)) ||
+        (item.obs && item.obs.toLowerCase().includes(buscaGlobal)) ||
+        (item.fatura && item.fatura.toLowerCase().includes(buscaGlobal)) ||
+        statusTexto.includes(buscaGlobal) ||
+        dataInicioStr.includes(buscaGlobal) ||
+        dataAprovStr.includes(buscaGlobal) ||
+        dataRecebStr.includes(buscaGlobal) ||
+        dataRetiradaStr.includes(buscaGlobal);
+    
+    return passaFiltroMapa && passaFiltroAmi && passaFiltroSite && passaFiltroFatura &&
+           passaFiltroInicio && passaFiltroStatus && passaFiltroAprovacao &&
+           passaFiltroRecebimento && passaFiltroRetirada && passaFiltroTecnico &&
+           passaFiltroObs && passaBuscaGlobal;
+}
+
+function render() {
+    let tbody = document.querySelector("#tabela tbody");
+    tbody.innerHTML = "";
+    
+    let dadosFiltrados = dados.filter(item => aplicarFiltrosItem(item));
+    
+    if (dadosFiltrados.length === 0) {
+        let row = tbody.insertRow();
+        let cell = row.insertCell(0);
+        cell.colSpan = 12;
+        cell.textContent = "📭 Nenhum mapa encontrado com os filtros aplicados.";
+        cell.style.textAlign = "center";
+        cell.style.padding = "30px";
+        cell.style.color = "#999";
+        atualizarContadores();
+        return;
+    }
+    
+    dadosFiltrados.forEach((item) => {
+        let indiceOriginal = dados.findIndex(orig => orig === item);
+        let statusText = item.aprovacao ? "APROVADO" : "PENDENTE";
+        let statusClass = item.aprovacao ? "aprovado" : "pendente";
+        
+        let row = tbody.insertRow();
+        
+        row.insertCell(0).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'mapa',this.innerText)">${escapeHtml(item.mapa || '')}</span>`;
+        row.insertCell(1).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'ami',this.innerText)">${escapeHtml(item.ami || '')}</span>`;
+        row.insertCell(2).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'site',this.innerText)">${escapeHtml(item.site || '')}</span>`;
+        row.insertCell(3).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'fatura',this.innerText)">${escapeHtml(item.fatura || '')}</span>`;
+        row.insertCell(4).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'inicio',this.innerText)">${escapeHtml(formatarDataParaExibir(item.inicio))}</span>`;
+        
+        let statusCell = row.insertCell(5);
+        statusCell.className = "status-cell";
+        statusCell.innerHTML = `<span class="${statusClass}">${statusText}</span><br>
+                                <button class="btn-editar-status" onclick="alternarStatus(${indiceOriginal})">✏️ Alterar</button>`;
+        
+        row.insertCell(6).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'aprovacao',this.innerText)">${escapeHtml(formatarDataParaExibir(item.aprovacao))}</span>`;
+        row.insertCell(7).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'recebimento',this.innerText)">${escapeHtml(formatarDataParaExibir(item.recebimento))}</span>`;
+        row.insertCell(8).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'retirada',this.innerText)">${escapeHtml(formatarDataParaExibir(item.retirada))}</span>`;
+        row.insertCell(9).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'tecnico',this.innerText)">${escapeHtml(item.tecnico || '')}</span>`;
+        row.insertCell(10).innerHTML = `<span contenteditable="true" onblur="editarCell(${indiceOriginal},'obs',this.innerText)">${escapeHtml(item.obs || '')}</span>`;
+        
+        let acaoCell = row.insertCell(11);
+        acaoCell.className = "acao-cell";
+        acaoCell.innerHTML = `<button class="btn-remover" onclick="removerItem(${indiceOriginal})">🗑️</button>`;
+    });
+    
+    atualizarContadores();
+}
+
+function escapeHtml(text) {
+    if (!text) return "";
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function adicionar() {
+    let mapa = document.getElementById("mapa").value.trim();
+    if (!mapa) {
+        alert("O campo Número do Mapa é obrigatório!");
+        return;
+    }
+    
+    let existe = dados.some(item => item.mapa === mapa);
+    if (existe) {
+        alert("Já existe um mapa com este número!");
+        return;
+    }
+    
+    let novoItem = {
+        mapa: mapa,
+        ami: document.getElementById("ami").value.trim(),
+        site: document.getElementById("site").value.trim(),
+        fatura: document.getElementById("fatura").value,
+        inicio: document.getElementById("inicio").value,
+        aprovacao: document.getElementById("aprovacao").value,
+        recebimento: document.getElementById("recebimento").value,
+        retirada: document.getElementById("retirada").value,
+        tecnico: document.getElementById("tecnico").value.trim(),
+        obs: document.getElementById("obs").value.trim()
+    };
+    
+    dados.push(novoItem);
+    salvar();
+    
+    document.getElementById("mapa").value = "";
+    document.getElementById("ami").value = "";
+    document.getElementById("site").value = "";
+    document.getElementById("fatura").value = "";
+    document.getElementById("inicio").value = "";
+    document.getElementById("aprovacao").value = "";
+    document.getElementById("recebimento").value = "";
+    document.getElementById("retirada").value = "";
+    document.getElementById("tecnico").value = "";
+    document.getElementById("obs").value = "";
+    
+    render();
+    document.getElementById("mapa").focus();
+}
+
+function inicializarDadosExemplo() {
+    if (dados.length === 0) {
+        dados.push({ mapa: "MAP-001", ami: "AMI-123", site: "SITE-A", fatura: "A", inicio: "2025-01-10", aprovacao: "2025-01-15", recebimento: "2025-01-20", retirada: "2025-01-25", tecnico: "João Silva", obs: "Primeiro mapa" });
+        dados.push({ mapa: "MAP-002", ami: "AMI-456", site: "SITE-B", fatura: "B", inicio: "2025-02-01", aprovacao: "", recebimento: "", retirada: "", tecnico: "Maria Souza", obs: "Aguardando aprovação" });
+        dados.push({ mapa: "MAP-003", ami: "AMI-789", site: "SITE-C", fatura: "A", inicio: "2025-02-10", aprovacao: "2025-02-12", recebimento: "2025-02-18", retirada: "2025-02-20", tecnico: "Carlos Lima", obs: "Projeto concluído" });
+        salvar();
+    }
+}
+
+function adicionarEventosFiltro() {
+    const filtros = ["filtroMapa", "filtroAmi", "filtroSite", "filtroFatura", "filtroInicio", "filtroStatus", "filtroAprovacao", "filtroRecebimento", "filtroRetirada", "filtroTecnico", "filtroObs"];
+    filtros.forEach(filtroId => document.getElementById(filtroId).addEventListener("input", () => aplicarFiltros()));
+    document.getElementById("buscaGlobal").addEventListener("input", () => aplicarFiltros());
+}
+
+inicializarDadosExemplo();
+adicionarEventosFiltro();
+render();
+</script>
+</body>
+</html>
+```
+
+Principais melhorias implementadas:
+
+✅ Painel superior reduzido e compacto
+
+· Títulos menores e mais compactos
+· Redução de padding e margins
+· Campos de formulário mais estreitos
+· Fontes menores para economizar espaço
+
+✅ Apenas a tabela rola
+
+· O cabeçalho da tabela (<th>) fica fixo com position: sticky
+· O conteúdo da tabela rola normalmente
+· Todo o painel superior permanece visível
+
+✅ Layout otimizado
+
+· Uso de flex com flex-direction: column
+· scrollable-content com flex: 1 e overflow: auto
+· Altura total da viewport aproveitada (100vh)
+
+✅ Design mais compacto
+
+· Campos com larguras específicas para melhor organização
+· Botões menores
+· Contadores mais compactos
+· Rodapé reduzido
+
+Funcionalidades mantidas:
+
+· ✅ Filtros em todas as colunas
+· ✅ Busca global
+· ✅ Edição inline
+· ✅ Controle de status
+· ✅ Armazenamento local
+· ✅ Responsividade
